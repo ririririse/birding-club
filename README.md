@@ -1,5 +1,9 @@
 # 林间 · Birding Club
 
+[![Java tests](https://github.com/ririririse/birding-club/actions/workflows/ci.yml/badge.svg)](https://github.com/ririririse/birding-club/actions)
+
+[下载可执行 JAR](https://github.com/ririririse/birding-club/releases/latest) · [设计与学习清单](docs/DESIGN.md) · [验证记录](docs/VERIFICATION.md)
+
 面向小型观鸟社群的活动预约与候补平台。成员报名，满员进入候补；正式成员取消后，最早的候补自动递补。组织者可以发布活动、查看名单、取消活动及签到。
 
 这是 AI 辅助实现的个人学习项目，不是实际企业经历。未声称有真实用户、线上流量或性能收益。瑞吉外卖仅作为学习路线参考，本仓库没有复制其业务代码。
