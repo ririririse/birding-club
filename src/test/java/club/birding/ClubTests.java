@@ -44,7 +44,7 @@ class ClubTests {
     }
     void addUser(String name,String role){db.update("insert into app_user(username,password_hash,role) values(?,?,?)",name,encoder.encode("test-password-only"),role);}
     long event(int capacity) {
-        club.create("owner",new Api.CreateOuting("湿地观鸟","东门","带上望远镜",capacity,LocalDateTime.now().plusDays(2),LocalDateTime.now().plusDays(1)));
+        club.create("owner",new Api.CreateOuting("湿地观鸟","东门","带上望远镜",capacity,LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai")).plusDays(2),LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai")).plusDays(1)));
         return db.queryForObject("select max(id) from outing",Long.class);
     }
     String bookingStatus(long id,String name){return db.queryForObject("select b.status from booking b join app_user u on u.id=b.user_id where b.outing_id=? and u.username=?",String.class,id,name);}
@@ -57,7 +57,7 @@ class ClubTests {
         assertEquals("CONFIRMED",bookingStatus(id,"member1"));assertEquals("WAITLISTED",bookingStatus(id,"member2"));
         assertEquals("WAITLISTED",club.join(id,"member0"));
         // Force identical timestamps: FIFO must depend on tickets, not clock precision or old IDs.
-        db.update("update booking set queued_at=? where outing_id=?",Timestamp.valueOf(LocalDateTime.of(2030,1,1,0,0)),id);
+        db.update("update booking set queued_at=? where outing_id=?",LocalDateTime.of(2030,1,1,0,0),id);
         club.cancel(id,"member1");assertEquals("CONFIRMED",bookingStatus(id,"member2"));
     }
     @Test void repeatedJoinDoesNotCreateRowsOrConsumeMoreSeats() {
@@ -88,7 +88,7 @@ class ClubTests {
         long id=event(1);
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->club.cancelOuting(id,"other"));
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->club.roster(id,"member0"));
-        db.update("update outing set deadline=? where id=?",Timestamp.valueOf(LocalDateTime.now().minusMinutes(1)),id);
+        db.update("update outing set deadline=? where id=?",LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai")).minusMinutes(1),id);
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->club.join(id,"member0"));
     }
     @Test void eventCancellationInvalidatesAllBookings() {
@@ -100,7 +100,7 @@ class ClubTests {
         long id=event(1);club.join(id,"member0");
         long booking=db.queryForObject("select id from booking where outing_id=?",Long.class,id);
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->club.checkIn(id,booking,"owner"));
-        db.update("update outing set starts_at=? where id=?",Timestamp.valueOf(LocalDateTime.now().minusMinutes(1)),id);
+        db.update("update outing set starts_at=? where id=?",LocalDateTime.now(java.time.ZoneId.of("Asia/Shanghai")).minusMinutes(1),id);
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->club.checkIn(id,booking,"other"));
         club.checkIn(id,booking,"owner");club.checkIn(id,booking,"owner");assertEquals("CHECKED_IN",bookingStatus(id,"member0"));
     }
