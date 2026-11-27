@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>林间 · 观鸟同行</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><header><a href="/" class="brand">林间 <span>BIRDING CLUB</span></a><div id="identity">探索身边的自然</div></header>
+<main><section class="hero"><p class="eyebrow">走出去，听见自然</p><h1>下一次相遇，<br>就在林间。</h1><p>和同好一起观鸟、摄影，发现城市之外的风景。<br>选择活动，满员后可加入候补。</p></section>
+<div id="message" role="status" aria-live="polite"></div>
+<section id="auth" class="panel"><h2>加入同行</h2><form id="login"><label>用户名<input name="username" autocomplete="username" pattern="[a-zA-Z0-9_]{3,40}" required placeholder="3—40 位字母、数字或下划线"></label><label>密码<input name="password" type="password" autocomplete="current-password" minlength="10" maxlength="64" required placeholder="10—64 位"></label><button>登录</button><button type="button" id="register" class="secondary">注册新成员</button></form></section>
+<div class="section-heading"><div><p class="eyebrow">EXPLORE TOGETHER</p><h2>近期活动</h2></div><button class="secondary" id="refresh">刷新</button></div><section id="outings" class="cards"></section><nav><button id="prev" class="secondary">上一页</button><span id="page"></span><button id="next" class="secondary">下一页</button></nav>
+<section id="my-section" class="panel" hidden><h2>我的报名</h2><div id="bookings"></div><button id="logout" class="secondary">退出登录</button></section>
+<section id="create-section" class="panel" hidden><h2>发起一次自然探索</h2><form id="create"><label>活动名称<input name="title" required maxlength="100"></label><label>集合地点<input name="location" required maxlength="200"></label><label>活动说明<textarea name="description" maxlength="2000"></textarea></label><div class="fields"><label>人数上限<input name="capacity" type="number" min="1" max="200" value="10" required></label><label>报名截止<input name="deadline" type="datetime-local" required></label><label>开始时间<input name="startsAt" type="datetime-local" required></label></div><button>发布活动</button></form></section>
+<section id="roster-section" class="panel" hidden><h2>活动名单</h2><p>只有活动组织者可以查看；活动开始后可为正式成员签到。</p><div id="roster"></div></section>
+</main><footer>林间 · 观鸟活动预约与候补平台 / 学习项目</footer></body></html>
