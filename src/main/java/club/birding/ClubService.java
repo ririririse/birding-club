@@ -20,6 +20,10 @@ public class ClubService {
         return db.queryForMap("select id,username,role from app_user where username=?", name);
     }
     private long uid(String name) { return ((Number) user(name).get("id")).longValue(); }
+    private LocalDateTime time(Map<String,Object> row, String key) {
+        Object value=row.get(key);
+        return value instanceof LocalDateTime local ? local : ((Timestamp)value).toLocalDateTime();
+    }
     public List<Map<String, Object>> outings(int page) {
         return db.queryForList("select o.*, (select count(*) from booking b where b.outing_id=o.id and b.status in ('CONFIRMED','CHECKED_IN')) as occupied from outing o order by starts_at,id limit 20 offset ?", page * 20);
     }
@@ -43,7 +47,7 @@ public class ClubService {
     }
     private void bookable(Map<String,Object> event) {
         if (!"OPEN".equals(event.get("status"))) fail(HttpStatus.CONFLICT, "活动已取消");
-        if (!((Timestamp) event.get("deadline")).toLocalDateTime().isAfter(LocalDateTime.now()))
+        if (!time(event,"deadline").isAfter(LocalDateTime.now()))
             fail(HttpStatus.CONFLICT, "报名已经截止");
     }
 
@@ -79,7 +83,7 @@ public class ClubService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void cancelOuting(long id, String name) {
         var event = lock(id); owner(event,name);
-        if (!((Timestamp) event.get("starts_at")).toLocalDateTime().isAfter(LocalDateTime.now())) fail(HttpStatus.CONFLICT,"已开始的活动不可取消");
+        if (!time(event,"starts_at").isAfter(LocalDateTime.now())) fail(HttpStatus.CONFLICT,"已开始的活动不可取消");
         db.update("update outing set status='CANCELLED' where id=?",id);
         db.update("update booking set status='CANCELLED' where outing_id=?",id);
     }
@@ -92,7 +96,7 @@ public class ClubService {
     public void checkIn(long id, long bookingId, String name) {
         var event=lock(id); owner(event,name);
         if (!"OPEN".equals(event.get("status"))) fail(HttpStatus.CONFLICT,"活动已取消");
-        if (((Timestamp)event.get("starts_at")).toLocalDateTime().isAfter(LocalDateTime.now())) fail(HttpStatus.CONFLICT,"活动尚未开始");
+        if (time(event,"starts_at").isAfter(LocalDateTime.now())) fail(HttpStatus.CONFLICT,"活动尚未开始");
         var rows=db.queryForList("select status from booking where id=? and outing_id=?",bookingId,id);
         if (rows.isEmpty()) fail(HttpStatus.NOT_FOUND,"报名不存在");
         String status=rows.getFirst().get("status").toString();
